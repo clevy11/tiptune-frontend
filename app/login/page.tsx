@@ -9,6 +9,7 @@ import { authApi } from '@/lib/api'
 import { Mail, Eye, EyeOff, ArrowRight } from 'lucide-react'
 import type { LoginRequest } from '@/lib/types'
 import { AuthSplitLayout } from '@/components/auth/AuthSplitLayout'
+import { ChristmasHat } from '@/components/theme/effects/ChristmasHat'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -60,13 +61,15 @@ export default function LoginPage() {
       right={
         <div className="w-full max-w-[360px] mx-auto">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <Image
-              src="/images/landing/logo.png"
-              alt="TipTune"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-xl shadow-[0_0_16px_rgba(123,47,247,0.5)]"
-            />
+            <ChristmasHat size="sm">
+              <Image
+                src="/images/landing/logo.png"
+                alt="TipTune"
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-xl shadow-[0_0_16px_rgba(123,47,247,0.5)]"
+              />
+            </ChristmasHat>
             <span className="text-sm font-semibold tracking-[0.22em] uppercase text-slate-200">
               TipTune
             </span>

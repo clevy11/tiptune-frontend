@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { Providers } from './providers'
+import { SeasonalEffects } from '@/components/theme/SeasonalEffects'
 import { SupportChatLoader } from '@/components/support/SupportChatLoader'
 
 /** ISR: revalidate server-rendered content every 60s (e.g. metadata, server components) */
@@ -117,6 +118,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <Providers>{children}</Providers>
+        <SeasonalEffects />
         <SupportChatLoader />
       </body>
     </html>

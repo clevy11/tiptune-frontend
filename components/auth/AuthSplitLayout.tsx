@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { ChristmasHat } from '@/components/theme/effects/ChristmasHat'
 
 const SLIDES = [
   {
@@ -97,14 +98,16 @@ export function AuthSplitLayout({
             {/* Logo */}
             <div className="px-6 sm:px-10 pt-8 sm:pt-10">
               <Link href="/" className="inline-flex items-center gap-3">
-                <Image
-                  src="/images/landing/logo.png"
-                  alt="TipTune"
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 rounded-xl shadow-[0_0_20px_rgba(123,47,247,0.5)]"
-                  priority
-                />
+                <ChristmasHat size="lg">
+                  <Image
+                    src="/images/landing/logo.png"
+                    alt="TipTune"
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 rounded-xl shadow-[0_0_20px_rgba(123,47,247,0.5)]"
+                    priority
+                  />
+                </ChristmasHat>
                 <div className="text-white font-bold tracking-[0.22em] uppercase text-lg sm:text-xl">
                   TipTune
                 </div>

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { SiInstagram, SiTiktok, SiX } from 'react-icons/si'
+import { ChristmasHat } from '@/components/theme/effects/ChristmasHat'
 import { Mail, MessageCircle, ExternalLink } from 'lucide-react'
 
 const PRODUCT_LINKS = [
@@ -37,13 +38,15 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <Image
-                src="/images/landing/logo.png"
-                alt="TipTune"
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-xl shadow-[0_0_16px_rgba(123,47,247,0.5)]"
-              />
+              <ChristmasHat size="sm">
+                <Image
+                  src="/images/landing/logo.png"
+                  alt="TipTune"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-xl shadow-[0_0_16px_rgba(123,47,247,0.5)]"
+                />
+              </ChristmasHat>
               <span className="text-xl font-bold text-gradient">TipTune</span>
             </Link>
             <p className="text-sm text-[#D1D5DB] leading-relaxed">

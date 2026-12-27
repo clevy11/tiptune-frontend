@@ -1,0 +1,13 @@
+{
+  "season": "festive",
+  "enabled": true,
+  "snowfall": {
+    "enabled": true,
+    "intensity": "subtle"
+  },
+  "christmas": {
+    "enabled": true,
+    "hat": true,
+    "gifts": true
+  }
+}

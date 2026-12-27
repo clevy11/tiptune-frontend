@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
 import { GlowButton } from '@/components/GlowButton'
+import { ChristmasHat } from '@/components/theme/effects/ChristmasHat'
 import { Menu, X, ChevronRight } from 'lucide-react'
 
 const NAV_LINKS = [
@@ -27,20 +28,22 @@ export function SiteNav() {
         className="flex items-center gap-2 sm:gap-3"
       >
         <Link href="/" className="group flex items-center gap-2">
-          <div className="relative">
-            <Image
-              src="/images/landing/logo.png"
-              alt="TipTune"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-xl shadow-[0_0_16px_rgba(123,47,247,0.5)] transition-transform duration-300 group-hover:scale-110"
-              priority
-            />
-            <div
-              className="absolute -inset-1 -z-10 rounded-xl bg-gradient-to-br from-[#00F5C3]/40 to-purple-500/40 opacity-0 blur-sm transition-opacity duration-300 group-hover:opacity-100"
-              aria-hidden
-            />
-          </div>
+          <ChristmasHat size="sm">
+            <div className="relative">
+              <Image
+                src="/images/landing/logo.png"
+                alt="TipTune"
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-xl shadow-[0_0_16px_rgba(123,47,247,0.5)] transition-transform duration-300 group-hover:scale-110"
+                priority
+              />
+              <div
+                className="absolute -inset-1 -z-10 rounded-xl bg-gradient-to-br from-[#00F5C3]/40 to-purple-500/40 opacity-0 blur-sm transition-opacity duration-300 group-hover:opacity-100"
+                aria-hidden
+              />
+            </div>
+          </ChristmasHat>
           <span className="text-xl sm:text-2xl font-bold text-gradient">TipTune</span>
         </Link>
 
