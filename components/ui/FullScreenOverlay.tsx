@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useDialogA11y } from '@/hooks/useDialogA11y'
 
 export function FullScreenOverlay({
   open,
@@ -18,6 +19,9 @@ export function FullScreenOverlay({
   headerExtra?: React.ReactNode
   children: React.ReactNode
 }) {
+  const titleId = useId()
+  const containerRef = useDialogA11y<HTMLDivElement>({ open, onClose })
+
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
@@ -27,30 +31,24 @@ export function FullScreenOverlay({
     }
   }, [open])
 
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
-
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={containerRef}
+          tabIndex={-1}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[200] bg-black/80 backdrop-blur"
           role="dialog"
           aria-modal="true"
+          aria-labelledby={titleId}
         >
           <div className="absolute inset-0 flex flex-col">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-4 border-b border-white/10 bg-gray-900/60">
               <div className="min-w-0">
-                <h2 className="text-lg sm:text-xl font-bold text-white truncate">{title}</h2>
+                <h2 id={titleId} className="text-lg sm:text-xl font-bold text-white truncate">{title}</h2>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {headerExtra}

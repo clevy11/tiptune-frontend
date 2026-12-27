@@ -10,6 +10,7 @@ import { Menu, X, ChevronRight } from 'lucide-react'
 const NAV_LINKS = [
   { label: 'How It Works', href: '/how-it-works' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Events', href: '/events' },
   { label: 'FAQ', href: '/faq' },
 ]
 
@@ -85,7 +86,7 @@ export function SiteNav() {
         <div className="hidden sm:block">
           <Link href="/register">
             <GlowButton glowColor="teal" className="min-h-[44px] px-3 sm:px-4 text-sm sm:text-base">
-              Drop Your First Beat
+              Create DJ account
             </GlowButton>
           </Link>
         </div>
@@ -132,7 +133,7 @@ export function SiteNav() {
                 </Link>
                 <Link href="/register" onClick={() => setMobileOpen(false)}>
                   <GlowButton glowColor="teal" className="w-full min-h-[44px]">
-                    Drop Your First Beat
+                    Create DJ account
                   </GlowButton>
                 </Link>
               </div>

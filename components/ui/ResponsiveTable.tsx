@@ -39,7 +39,7 @@ export function ResponsiveTable<T>({
 }: ResponsiveTableProps<T>) {
   if (!data.length) {
     return (
-      <div className={`text-center py-8 text-gray-400 ${className}`}>
+      <div className={`text-center py-8 text-gray-400 ${className}`} role="status">
         No data to display
       </div>
     )
@@ -47,12 +47,10 @@ export function ResponsiveTable<T>({
 
   return (
     <div className={className}>
-      {caption && (
-        <caption className="sr-only">{caption}</caption>
-      )}
       {/* Desktop: table */}
       <div className="hidden md:block overflow-x-auto">
         <table className={`w-full border-collapse ${tableClassName}`}>
+          {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr className="border-b border-white/10">
               {columns.map((col) => (
@@ -84,7 +82,11 @@ export function ResponsiveTable<T>({
       </div>
 
       {/* Mobile: cards */}
-      <div className="md:hidden space-y-3">
+      <div
+        className="md:hidden space-y-3"
+        role={caption ? 'group' : undefined}
+        aria-label={caption || undefined}
+      >
         {data.map((row) => (
           <div
             key={keyExtractor(row)}

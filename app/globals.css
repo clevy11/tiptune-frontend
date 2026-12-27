@@ -20,7 +20,7 @@
     --secondary: 222 25% 12%;
     --secondary-foreground: 210 40% 98%;
     --muted: 222 25% 14%;
-    --muted-foreground: 215 20% 65%;
+    --muted-foreground: 215 18% 72%;
     --accent: 166 100% 48%;
     --accent-foreground: 222 47% 6%;
     --destructive: 0 62.8% 30.6%;
@@ -362,5 +362,20 @@
 
   @keyframes auth-shimmer {
     to { background-position: 200% center; }
+  }
+}
+
+/* Respect OS reduced-motion preference: stop continuous animations and transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

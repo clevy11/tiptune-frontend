@@ -11,13 +11,14 @@ import { getCurrentUserId } from '@/lib/auth'
 import type { SongRequest } from '@/lib/types'
 import { RequestStatus } from '@/lib/types'
 import Link from 'next/link'
+import { Music } from 'lucide-react'
 
 export default function EventDetailPage() {
   const params = useParams()
   const eventId = parseInt(params.id as string)
   const queryClient = useQueryClient()
 
-  const { data: event, isLoading, isError, error } = useQuery({
+  const { data: event, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['event', eventId],
     queryFn: async () => {
       try {
@@ -101,25 +102,37 @@ export default function EventDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center relative">
-        <div className="text-xl text-gray-300">Loading event...</div>
+      <div className="min-h-screen bg-[#0B0F14] flex items-center justify-center px-4" role="status">
+        <div className="flex items-center gap-3 text-slate-300">
+          <Music className="h-6 w-6 text-[#00F5C3] animate-pulse" aria-hidden />
+          <span>Loading event…</span>
+        </div>
       </div>
     )
   }
 
   if (isError || !event) {
     return (
-      <div className="min-h-screen flex items-center justify-center relative">
-        <div className="max-w-md w-full p-6">
-          <div className="bg-red-500/20 border border-red-500/50 rounded-xl p-8 text-center">
-            <h2 className="text-2xl font-bold mb-4 text-red-400">Event Not Found</h2>
-            <p className="text-gray-300 mb-6">
-              {error instanceof Error ? error.message : 'The event you\'re looking for doesn\'t exist.'}
-            </p>
-            <Link href="/events">
-              <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
-                Back to Events
-              </button>
+      <div className="min-h-screen bg-[#0B0F14] flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-red-400/25 bg-red-500/10 p-6 sm:p-8 text-center">
+          <h1 className="text-2xl font-bold mb-4 text-red-300">Event Not Found</h1>
+          <p className="text-slate-300 mb-6" role="alert">
+            {error instanceof Error ? error.message : "The event you're looking for doesn't exist."}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              className="min-h-[44px] rounded-xl bg-[#00F5C3] px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-[#00F5C3]/90 disabled:opacity-60"
+            >
+              {isFetching ? 'Retrying…' : 'Try Again'}
+            </button>
+            <Link
+              href="/events"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            >
+              Back to Events
             </Link>
           </div>
         </div>
@@ -128,16 +141,16 @@ export default function EventDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0B0F14] py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white shadow rounded-lg p-4 sm:p-6 mb-4 sm:mb-6">
+        <div className="rounded-2xl border border-white/10 bg-[#121826]/80 p-4 sm:p-6 mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{event.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">{event.name}</h1>
               {event.description && (
-                <p className="text-gray-600 mb-4 text-sm sm:text-base">{event.description}</p>
+                <p className="text-slate-300 mb-4 text-sm sm:text-base">{event.description}</p>
               )}
-              <div className="text-xs sm:text-sm text-gray-500">
+              <div className="text-xs sm:text-sm text-slate-400">
                 <p>
                   {formatInRwanda(event.startTime)} -{' '}
                   {formatInRwanda(event.endTime)}
@@ -146,13 +159,13 @@ export default function EventDetailPage() {
               </div>
             </div>
             <div className="flex flex-col sm:items-end gap-2">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 w-fit">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 w-fit">
                 {event.status}
               </span>
               {isOwner && qrCodeUrl && (
                 <div className="flex flex-col items-start sm:items-end gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qrCodeUrl} alt="Event QR Code" className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-white border border-gray-200" />
+                  <img src={qrCodeUrl} alt="Event QR Code" className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-white p-1 border border-white/10" />
                   <QRDownload
                     qrDataUrl={qrCodeUrl}
                     filenameBase={`${sanitizeEventNameForFile(event.name)}-qr-code`}
@@ -166,7 +179,7 @@ export default function EventDetailPage() {
                   href={eventApi.getQRCode(eventId, typeof window !== 'undefined' ? window.location.origin : '')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo-600 hover:text-indigo-800 text-sm min-h-[44px] flex items-center"
+                  className="text-[#00F5C3] hover:text-white text-sm min-h-[44px] flex items-center"
                 >
                   View QR Code
                 </a>
@@ -175,35 +188,35 @@ export default function EventDetailPage() {
           </div>
         </div>
 
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Song Requests</h2>
+        <div className="rounded-2xl border border-white/10 bg-[#121826]/80 p-4 sm:p-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-4">Song Requests</h2>
           {requests && requests.length > 0 ? (
             <div className="space-y-4">
               {requests.map((request) => (
                 <div
                   key={request.id}
-                  className="border border-gray-200 rounded-lg p-4"
+                  className="rounded-xl border border-white/10 bg-white/5 p-4"
                 >
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <p className="font-medium text-lg">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-base sm:text-lg text-white">
                         {request.song.title} - {request.song.artist}
                       </p>
                       {request.song.album && (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-slate-400">
                           Album: {request.song.album}
                         </p>
                       )}
                       {request.message && (
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-slate-300 mt-1">
                           {request.message}
                         </p>
                       )}
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-slate-400 mt-1">
                         Requested by: {request.user.name} •{' '}
                         {formatInRwanda(request.createdAt)}
                       </p>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className="text-xs text-slate-400 mt-0.5">
                         {request.status === 'PENDING' && 'Waiting for the DJ to read the room'}
                         {request.status === 'ACCEPTED' && 'Added to the setlist'}
                         {request.status === 'PLAYED' && 'Got the crowd moving'}
@@ -211,27 +224,27 @@ export default function EventDetailPage() {
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-1 rounded text-xs font-medium ${request.status === 'ACCEPTED'
-                          ? 'bg-green-100 text-green-800'
+                      className={`self-start shrink-0 px-2 py-1 rounded text-xs font-medium border ${request.status === 'ACCEPTED'
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
                           : request.status === 'DECLINED'
-                            ? 'bg-red-100 text-red-800'
+                            ? 'bg-red-500/15 text-red-300 border-red-400/30'
                             : request.status === 'PLAYED'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-yellow-100 text-yellow-800'
+                              ? 'bg-blue-500/15 text-blue-300 border-blue-400/30'
+                              : 'bg-yellow-500/15 text-yellow-200 border-yellow-400/30'
                         }`}
                     >
                       {request.status}
                     </span>
                   </div>
                   {isOwner && (
-                    <div className="flex gap-2 mt-3">
+                    <div className="flex flex-wrap gap-2 mt-3">
                       {request.status === 'PENDING' && (
                         <>
                           <button
                             onClick={() =>
                               handleStatusUpdate(request.id, RequestStatus.ACCEPTED)
                             }
-                            className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700"
+                            className="min-h-[44px] px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-500 transition-colors"
                           >
                             Accept
                           </button>
@@ -239,7 +252,7 @@ export default function EventDetailPage() {
                             onClick={() =>
                               handleStatusUpdate(request.id, RequestStatus.DECLINED)
                             }
-                            className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+                            className="min-h-[44px] px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-500 transition-colors"
                           >
                             Decline
                           </button>
@@ -250,7 +263,7 @@ export default function EventDetailPage() {
                           onClick={() =>
                             handleStatusUpdate(request.id, RequestStatus.PLAYED)
                           }
-                          className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                          className="min-h-[44px] px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500 transition-colors"
                         >
                           Mark as Played
                         </button>
@@ -262,10 +275,11 @@ export default function EventDetailPage() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-gray-500">No song requests yet</p>
+              <Music className="w-10 h-10 mx-auto mb-3 text-slate-600" aria-hidden />
+              <p className="text-slate-400">No song requests yet.</p>
               <Link
                 href={`/event/${event.accessToken}`}
-                className="mt-4 inline-block text-indigo-600 hover:text-indigo-800"
+                className="mt-3 inline-flex min-h-[44px] items-center text-[#00F5C3] hover:text-white transition-colors"
               >
                 Request a song
               </Link>

@@ -130,7 +130,7 @@ export default function HowItWorksPage() {
               href="/register"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-500 px-6 py-3 text-sm font-semibold text-black hover:bg-teal-500/90 transition-colors min-h-[48px]"
             >
-              Drop Your First Beat
+              Create DJ account
               <CalendarPlus className="w-4 h-4" aria-hidden />
             </Link>
             <Link href="/" className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 text-sm font-medium text-teal-400 hover:text-white transition-colors rounded-xl border border-teal-400/30">

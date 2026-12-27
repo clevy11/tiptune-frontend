@@ -89,19 +89,23 @@ export default function LoginPage() {
           <div className="h-px bg-gradient-to-r from-purple-500/30 to-transparent my-8" />
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl mb-6 text-sm">
+            <div role="alert" className="bg-red-500/10 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl mb-6 text-sm">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
+              <label htmlFor="login-email" className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
                 Email address
               </label>
               <div className="relative">
                 <input
+                  id="login-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
+                  inputMode="email"
                   placeholder="you@email.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -113,12 +117,15 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
+              <label htmlFor="login-password" className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
                 Password
               </label>
               <div className="relative">
                 <input
+                  id="login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}

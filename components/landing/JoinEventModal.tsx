@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { GlowButton } from '@/components/GlowButton'
+import { useDialogA11y } from '@/hooks/useDialogA11y'
 import { X, Ticket } from 'lucide-react'
 
 interface JoinEventModalProps {
@@ -26,6 +27,15 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
   const router = useRouter()
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const titleId = useId()
+  const descriptionId = useId()
+  const errorId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const containerRef = useDialogA11y<HTMLDivElement>({
+    open,
+    onClose,
+    initialFocusRef: inputRef,
+  })
 
   const handleJoin = () => {
     const token = extractToken(value)
@@ -42,6 +52,8 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={containerRef}
+          tabIndex={-1}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -49,7 +61,8 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
           className="fixed inset-0 z-50 flex items-center justify-center px-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Join an event"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
         >
           <div
             className="absolute inset-0 bg-black/80 backdrop-blur-sm"
@@ -65,7 +78,7 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
           >
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 rounded-lg p-2 text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+              className="absolute top-4 right-4 rounded-lg p-2 min-h-[44px] min-w-[44px] text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
@@ -74,9 +87,9 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-2">
                 <Ticket className="w-5 h-5 text-[#00F5C3]" aria-hidden />
-                <h2 className="text-xl sm:text-2xl font-bold text-white">Join an Event</h2>
+                <h2 id={titleId} className="text-xl sm:text-2xl font-bold text-white">Join an Event</h2>
               </div>
-              <p className="text-sm text-[#D1D5DB]">
+              <p id={descriptionId} className="text-sm text-[#D1D5DB]">
                 Enter the event code or paste the link your host shared with you.
               </p>
             </div>
@@ -85,6 +98,7 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
               Event Code or Link
             </label>
             <input
+              ref={inputRef}
               id="event-code"
               type="text"
               value={value}
@@ -97,11 +111,13 @@ export function JoinEventModal({ open, onClose }: JoinEventModalProps) {
               }}
               placeholder="e.g. abc123 or https://tiptune.space/event/..."
               autoFocus
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
               className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white placeholder:text-gray-500 outline-none focus:border-[#00F5C3]/60 focus:ring-2 focus:ring-[#00F5C3]/20 transition-colors"
             />
 
             {error && (
-              <p className="mt-2 text-sm text-red-400" role="alert">
+              <p id={errorId} className="mt-2 text-sm text-red-400" role="alert">
                 {error}
               </p>
             )}

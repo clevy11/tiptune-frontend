@@ -40,13 +40,13 @@ export function HeroSection() {
           </p>
           <p className="inline-flex items-center gap-2 self-start rounded-full bg-white/5 border border-teal-400/30 px-4 py-2 text-sm sm:text-base font-medium">
             <Headphones className="w-4 h-4 text-teal-400" aria-hidden />
-            <span className="text-white">Live at <span className="text-teal-400 font-semibold">12 Kigali venues</span> this month</span>
+            <span className="text-white">Built for <span className="text-teal-400 font-semibold">Kigali DJs, venues &amp; live events</span></span>
           </p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <Link href="/register">
               <GlowButton size="lg" glowColor="teal" className="min-h-[48px] text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 w-full sm:w-auto">
-                Drop Your First Beat
-                <CalendarPlus className="ml-2 w-4 h-4 sm:w-5 sm:h-5 inline" />
+                Create DJ account
+                <CalendarPlus className="ml-2 w-4 h-4 sm:w-5 sm:h-5 inline" aria-hidden />
               </GlowButton>
             </Link>
             <GlowButton
@@ -56,10 +56,13 @@ export function HeroSection() {
               onClick={() => setJoinOpen(true)}
               className="min-h-[48px] text-base sm:text-lg px-6 sm:px-8 py-5 sm:py-6 w-full sm:w-auto"
             >
-              Join an Event
-              <LogIn className="ml-2 w-4 h-4 sm:w-5 sm:h-5 inline" />
+              Join an event
+              <LogIn className="ml-2 w-4 h-4 sm:w-5 sm:h-5 inline" aria-hidden />
             </GlowButton>
           </div>
+          <p className="text-xs sm:text-sm text-[#D1D5DB]/80 -mt-2">
+            Free during early access. No card required.
+          </p>
         </motion.div>
 
         {/* Right — overlapping nightlife image grid */}

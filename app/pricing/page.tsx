@@ -50,7 +50,7 @@ export default function PricingPage() {
               href="/register"
               className="inline-block rounded-xl bg-[#00F5C3] px-8 py-3 text-sm font-semibold text-black hover:bg-[#00F5C3]/90 transition-colors shadow-[0_0_24px_rgba(0,245,195,0.3)]"
             >
-              Drop Your First Beat
+              Create DJ account
             </Link>
           </div>
 

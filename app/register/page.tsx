@@ -92,23 +92,26 @@ export default function RegisterPage() {
           <div className="h-px bg-gradient-to-r from-purple-500/30 to-transparent my-8" />
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl mb-6 text-sm">
+            <div role="alert" className="bg-red-500/10 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl mb-6 text-sm">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
+              <label htmlFor="register-name" className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
                 Full name
               </label>
               <div className="relative">
                 <input
-                type="text"
+                  id="register-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
                   placeholder="Your name"
-                value={formData.name}
+                  value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
+                  required
                   className="w-full h-12 rounded-xl bg-white/[0.03] border border-purple-500/20 px-4 pr-11 text-slate-200 placeholder:text-slate-600 outline-none transition focus:border-cyan-300/50 focus:bg-cyan-300/[0.03] focus:shadow-[0_0_0_1px_rgba(34,211,238,0.15),0_10px_30px_rgba(34,211,238,0.06)]"
                 />
                 <User className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden />
@@ -116,16 +119,20 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
+              <label htmlFor="register-email" className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
                 Email address
               </label>
               <div className="relative">
                 <input
-                type="email"
+                  id="register-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
                   placeholder="you@example.com"
-                value={formData.email}
+                  value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
+                  required
                   className="w-full h-12 rounded-xl bg-white/[0.03] border border-purple-500/20 px-4 pr-11 text-slate-200 placeholder:text-slate-600 outline-none transition focus:border-cyan-300/50 focus:bg-cyan-300/[0.03] focus:shadow-[0_0_0_1px_rgba(34,211,238,0.15),0_10px_30px_rgba(34,211,238,0.06)]"
                 />
                 <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden />
@@ -133,16 +140,21 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
+              <label htmlFor="register-password" className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
                 Password
               </label>
               <div className="relative">
                 <input
+                  id="register-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required
+                  minLength={8}
+                  aria-describedby="register-password-hint"
                   className="w-full h-12 rounded-xl bg-white/[0.03] border border-purple-500/20 px-4 pr-12 text-slate-200 placeholder:text-slate-600 outline-none transition focus:border-cyan-300/50 focus:bg-cyan-300/[0.03] focus:shadow-[0_0_0_1px_rgba(34,211,238,0.15),0_10px_30px_rgba(34,211,238,0.06)]"
                 />
                 <button
@@ -158,13 +170,18 @@ export default function RegisterPage() {
                   )}
                 </button>
               </div>
+              <p id="register-password-hint" className="mt-1.5 text-[11px] text-slate-500">
+                At least 8 characters. Free during early access — no card required.
+              </p>
             </div>
 
             <div>
-              <label className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
+              <label htmlFor="register-role" className="block text-[10px] tracking-[0.22em] uppercase text-slate-500 mb-2">
                 Account type
               </label>
               <select
+                id="register-role"
+                name="role"
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value as Role })}
                 className="w-full h-12 rounded-xl bg-white/[0.03] border border-purple-500/20 px-4 text-slate-200 outline-none transition focus:border-cyan-300/50 focus:bg-cyan-300/[0.03]"
@@ -180,7 +197,7 @@ export default function RegisterPage() {
               className="w-full h-12 rounded-xl text-white font-[Rajdhani,system-ui] font-semibold tracking-[0.22em] uppercase bg-gradient-to-br from-purple-600 via-purple-500 to-blue-500 shadow-[0_10px_30px_rgba(123,47,247,0.35),0_0_0_1px_rgba(155,89,247,0.25)] transition hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <span className="inline-flex items-center justify-center gap-3">
-                {registerMutation.isPending || isRedirecting ? 'Booking the floor…' : 'Book the Floor'}
+                {registerMutation.isPending || isRedirecting ? 'Creating account…' : 'Create DJ account'}
                 <span className="h-6 w-6 rounded-full bg-white/15 inline-flex items-center justify-center">
                   <ArrowRight className="w-4 h-4" aria-hidden />
                 </span>

@@ -136,16 +136,16 @@ export function AuthSplitLayout({
 
               <div className="mt-6 flex flex-wrap gap-7">
                 <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-bold text-white/90 font-[Rajdhani,system-ui]">500+</span>
-                  <span className="text-[10px] tracking-[0.22em] uppercase text-white/30">Artists</span>
+                  <span className="text-xl font-bold text-white/90 font-[Rajdhani,system-ui]">Free</span>
+                  <span className="text-[10px] tracking-[0.22em] uppercase text-white/45">Early access</span>
                 </div>
                 <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-bold text-white/90 font-[Rajdhani,system-ui]">80+</span>
-                  <span className="text-[10px] tracking-[0.22em] uppercase text-white/30">Venues</span>
+                  <span className="text-xl font-bold text-white/90 font-[Rajdhani,system-ui]">QR</span>
+                  <span className="text-[10px] tracking-[0.22em] uppercase text-white/45">Instant requests</span>
                 </div>
                 <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-bold text-white/90 font-[Rajdhani,system-ui]">10K+</span>
-                  <span className="text-[10px] tracking-[0.22em] uppercase text-white/30">Requests</span>
+                  <span className="text-xl font-bold text-white/90 font-[Rajdhani,system-ui]">Kigali</span>
+                  <span className="text-[10px] tracking-[0.22em] uppercase text-white/45">Built locally</span>
                 </div>
               </div>
             </div>

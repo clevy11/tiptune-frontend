@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useDialogA11y } from '@/hooks/useDialogA11y'
 
 export interface MobileDrawerProps {
   open: boolean
@@ -27,6 +28,8 @@ export function MobileDrawer({
   ariaLabel = 'Menu',
   className = '',
 }: MobileDrawerProps) {
+  const containerRef = useDialogA11y<HTMLElement>({ open, onClose })
+
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
@@ -51,6 +54,8 @@ export function MobileDrawer({
             onClick={onClose}
           />
           <motion.aside
+            ref={containerRef}
+            tabIndex={-1}
             role="dialog"
             aria-label={ariaLabel}
             aria-modal="true"

@@ -75,7 +75,7 @@ export default function Home() {
             </p>
             <Link href="/register">
               <GlowButton size="lg" glowColor="teal" className="min-h-[48px] text-base sm:text-lg px-6 sm:px-10 py-5 sm:py-6 focus-visible:ring-2 focus-visible:ring-[#00F5C3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F14]">
-                Start Your Free Event
+                Create DJ account
               </GlowButton>
             </Link>
           </div>

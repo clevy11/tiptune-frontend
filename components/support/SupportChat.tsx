@@ -1,45 +1,75 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Loader2, MessageCircle, Send, X } from 'lucide-react'
+import { Loader2, MessageCircle, RefreshCw, Send, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
+
+const QUICK_PROMPTS = [
+  'How do I request a song?',
+  'How do tips work?',
+  'How do I create an event?',
+]
 
 export function SupportChat() {
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [lastMessage, setLastMessage] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  async function sendMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const message = input.trim()
-    if (!message || loading) return
+  useEffect(() => {
+    if (!open) return
+    const id = window.setTimeout(() => inputRef.current?.focus(), 100)
+    return () => window.clearTimeout(id)
+  }, [open])
 
-    setInput('')
-    setMessages((current) => [...current, { role: 'user', content: message }])
+  async function requestAnswer(message: string) {
     setLoading(true)
+    setError(null)
     try {
       const response = await fetch('/api/support/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
       })
-      const data = await response.json() as { answer?: string; error?: string }
-      setMessages((current) => [...current, {
-        role: 'assistant',
-        content: data.answer ?? data.error ?? 'Sorry, support chat is unavailable right now.',
-      }])
-    } catch {
-      setMessages((current) => [...current, {
-        role: 'assistant',
-        content: 'Sorry, support chat is unavailable right now.',
-      }])
+      const data = (await response.json().catch(() => ({}))) as { answer?: string; error?: string }
+      if (!response.ok) {
+        throw new Error(data.error || 'Support chat is unavailable right now.')
+      }
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', content: data.answer ?? 'Sorry, support chat is unavailable right now.' },
+      ])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Support chat is unavailable right now.')
     } finally {
       setLoading(false)
     }
+  }
+
+  function sendText(raw: string) {
+    const message = raw.trim()
+    if (!message || loading) return
+    setInput('')
+    setError(null)
+    setLastMessage(message)
+    setMessages((current) => [...current, { role: 'user', content: message }])
+    void requestAnswer(message)
+  }
+
+  function sendMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    sendText(input)
+  }
+
+  function retry() {
+    if (!lastMessage || loading) return
+    void requestAnswer(lastMessage)
   }
 
   return (
@@ -47,6 +77,7 @@ export function SupportChat() {
       <AnimatePresence>
         {open && (
           <motion.section
+            id="support-chat-panel"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -69,14 +100,33 @@ export function SupportChat() {
             </button>
           </header>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm scrollbar-hide">
+          <div
+            className="flex-1 space-y-3 overflow-y-auto p-4 text-sm scrollbar-hide"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+            aria-label="Conversation"
+          >
             {messages.length === 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="rounded-xl bg-surface-secondary border border-white/10 px-4 py-3 text-slate-100"
               >
-                Hi! How can we help with your TipTune event?
+                <p>Hi! How can we help with your TipTune event?</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {QUICK_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => sendText(prompt)}
+                      disabled={loading}
+                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-200 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-neon-teal disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
               </motion.div>
             )}
             {messages.map((message, index) => (
@@ -94,20 +144,40 @@ export function SupportChat() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="flex items-center gap-2 text-muted-foreground"
-                aria-label="Loading response"
+                role="status"
               >
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 <span className="text-xs">Typing...</span>
               </motion.div>
+            )}
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200"
+              >
+                <span>{error}</span>
+                <button
+                  type="button"
+                  onClick={retry}
+                  disabled={loading}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-medium text-red-100 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-neon-teal disabled:opacity-50"
+                >
+                  <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} aria-hidden />
+                  Retry
+                </button>
+              </div>
             )}
           </div>
 
           <form onSubmit={sendMessage} className="flex gap-2 border-t border-white/10 bg-surface-secondary p-3">
             <input
+              ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               maxLength={1000}
               placeholder="Type your question..."
+              aria-label="Your message"
+              autoComplete="off"
               className="min-w-0 flex-1 rounded-lg border border-white/10 bg-surface-primary px-3 py-2 text-sm text-white placeholder:text-muted-foreground focus:border-neon-teal focus:outline-none focus:ring-1 focus:ring-neon-teal"
             />
             <button
@@ -119,12 +189,25 @@ export function SupportChat() {
               <Send className="h-4 w-4" />
             </button>
           </form>
-                  </motion.section>
+          <p className="bg-surface-secondary px-3 pb-2 text-center text-[10px] text-muted-foreground">
+            Support can make mistakes. Check important details.{' '}
+            <a
+              href="https://wa.me/250792548195"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:text-white focus:outline-none focus:ring-2 focus:ring-neon-teal rounded"
+            >
+              WhatsApp us
+            </a>
+          </p>
+          </motion.section>
         )}
       </AnimatePresence>
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-controls="support-chat-panel"
         className="flex h-14 w-14 items-center justify-center rounded-full bg-neon-teal text-surface-primary shadow-lg shadow-neon-teal/25 transition hover:bg-teal-400 focus:outline-none focus:ring-2 focus:ring-neon-teal focus:ring-offset-2 focus:ring-offset-surface-primary"
         aria-label={open ? 'Close support chat' : 'Open support chat'}
       >
@@ -141,60 +224,66 @@ function ChatMessage({ role, content }: { role: 'user' | 'assistant'; content: s
     <div className={cn('flex w-full', isUser ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm',
-          isUser ? 'bg-primary text-primary-foreground' : 'bg-surface-secondary border border-white/10 text-slate-100',
-          'whitespace-pre-wrap break-words'
+          'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm break-words',
+          isUser
+            ? 'bg-primary text-primary-foreground whitespace-pre-wrap'
+            : 'bg-surface-secondary border border-white/10 text-slate-100'
         )}
-        dangerouslySetInnerHTML={renderMarkdown(content)}
-      />
+      >
+        {isUser ? content : <MarkdownMessage content={content} />}
+      </div>
     </div>
   )
 }
 
-// Minimal markdown renderer: handles **bold**, - list items, emojis, plain text
-// Safe: only interprets patterns we explicitly allow, preserves everything else
-function renderMarkdown(text: string): { __html: string } {
-  // Step 1: Wrap **-delimited text in <strong>
-  let result = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-
-  // Step 2: Split into lines and group list items
-  const lines = result.split('\n')
-  const outputLines: string[] = []
-  let i = 0
-
-  while (i < lines.length) {
-    const line = lines[i]
-    const stripped = line.trimStart()
-
-    // Detect list item: starts with "- " or "• " (possibly indented)
-    const isListItem = /^[-•] /.test(stripped)
-    if (isListItem) {
-      const listItems: string[] = []
-      while (i < lines.length) {
-        const currentLine = lines[i]
-        const currentStripped = currentLine.trimStart()
-        const itemMatch = currentStripped.match(/^[-•] +(.*)$/)
-        if (itemMatch && currentStripped.length > 0) {
-          listItems.push(itemMatch[1])
-          i++
-        } else {
-          break
-        }
-      }
-      outputLines.push(
-        `<ul class="list-disc list-inside mb-2 text-slate-100">` +
-        listItems.map((item) => `<li>${item}</li>`).join('') +
-        `</ul>`
-      )
-      continue
+function renderInline(text: string, keyPrefix: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={`${keyPrefix}-${index}`}>{part.slice(2, -2)}</strong>
     }
+    return <Fragment key={`${keyPrefix}-${index}`}>{part}</Fragment>
+  })
+}
 
-    // Regular paragraph line (skip empty lines)
-    if (line.trim()) {
-      outputLines.push(`<p class="mb-2 text-slate-100 leading-relaxed">${line}</p>`)
-    }
-    i++
+/**
+ * Renders a small, safe subset of markdown as React nodes.
+ * Because output is React elements (not HTML strings), any HTML in the
+ * model response is escaped and rendered as plain text.
+ */
+function MarkdownMessage({ content }: { content: string }) {
+  const lines = content.split('\n')
+  const blocks: ReactNode[] = []
+  let list: string[] = []
+
+  const flushList = () => {
+    if (list.length === 0) return
+    const key = `ul-${blocks.length}`
+    blocks.push(
+      <ul key={key} className="mb-2 list-disc list-inside space-y-0.5 last:mb-0">
+        {list.map((item, index) => (
+          <li key={index}>{renderInline(item, `${key}-${index}`)}</li>
+        ))}
+      </ul>
+    )
+    list = []
   }
 
-  return { __html: outputLines.join('') || '' }
+  lines.forEach((line, lineIndex) => {
+    const match = line.trimStart().match(/^[-•]\s+(.*)$/)
+    if (match) {
+      list.push(match[1])
+      return
+    }
+    flushList()
+    if (line.trim()) {
+      blocks.push(
+        <p key={`p-${lineIndex}`} className="mb-2 leading-relaxed last:mb-0">
+          {renderInline(line, `p-${lineIndex}`)}
+        </p>
+      )
+    }
+  })
+  flushList()
+
+  return <>{blocks}</>
 }
